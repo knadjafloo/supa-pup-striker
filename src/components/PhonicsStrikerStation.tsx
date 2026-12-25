@@ -85,7 +85,9 @@ export const PhonicsStrikerStation: React.FC<PhonicsStrikerStationProps> = ({
     if (mode === 'vowel-spotlight') {
       speakText(`Which middle vowel makes the word ${current.word}?`, profile.speechRate);
     }
-  }, [idx, current, mode, profile.skills, profile.speechRate]);
+    // Only reset state when moving to a new word/index — NOT when profile.skills updates after an attempt!
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx, current?.id, mode]);
 
   const handleTapPhoneme = (pIdx: number) => {
     if (!current) return;
@@ -262,6 +264,18 @@ export const PhonicsStrikerStation: React.FC<PhonicsStrikerStationProps> = ({
             : mode === 'decode-match'
             ? 'Read the word out loud! Tap any letter if you want a sound helper, then kick the matching picture!'
             : `Vowel Spotlight! Listen to "${current.word}" (${current.emoji}) and pick the missing middle vowel!`
+        }
+        action={
+          feedback?.ok ? (
+            <button
+              type="button"
+              onClick={handleNext}
+              className="comic-btn bg-emerald-400 text-slate-900 px-5 py-2 text-base inline-flex items-center gap-2 animate-pop"
+            >
+              {idx + 1 >= queue.length ? 'Win the Match! 🏆' : 'Next Kick! ⚽'}
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : undefined
         }
       />
 

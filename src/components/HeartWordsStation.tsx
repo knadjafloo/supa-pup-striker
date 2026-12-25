@@ -30,7 +30,8 @@ export const HeartWordsStation: React.FC<HeartWordsStationProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck, sessionSeed]);
 
-  const deckPool = useMemo(() => getDeckSightWords(profile, deck), [profile, deck]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const deckPool = useMemo(() => getDeckSightWords(profile, deck), [profile.customWords, deck]);
 
   const [idx, setIdx] = useState(0);
   const [builtParts, setBuiltParts] = useState<string[]>([]);
