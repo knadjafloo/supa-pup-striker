@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Avenir Next Rounded', 'Segoe UI', system-ui, sans-serif;
+  }
+}
+
+.comic-card {
+  @apply bg-white border-[3px] border-slate-900 rounded-3xl shadow-comic;
+}
+
+.comic-btn {
+  @apply border-[3px] border-slate-900 rounded-2xl shadow-comic font-extrabold transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-comic-sm select-none;
+}
+
+.comic-halftone {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1.5px, transparent 1.5px);
+  background-size: 14px 14px;
+}
+
+.pitch-stripes {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #16a34a 0px,
+    #16a34a 44px,
+    #15803d 44px,
+    #15803d 88px
+  );
+}
+
+/* Primary-school friendly single-story 'a' and clear 'g' styling */
+.literacy-text {
+  font-family: 'Century Gothic', 'Avenir Next', 'Nunito', ui-rounded, 'SF Pro Rounded', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* Safe area padding for iOS notch / home indicator */
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
