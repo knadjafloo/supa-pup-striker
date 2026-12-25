@@ -188,11 +188,34 @@ export const HeartWordsStation: React.FC<HeartWordsStationProps> = ({
         ))}
       </div>
 
-      {/* Mode Badge + Progress */}
-      <div className="flex items-center justify-between">
-        <span className="text-xs sm:text-sm font-black bg-rose-100 border-2 border-slate-900 px-3 py-1 rounded-full">
-          {phase === 'learn' ? '❤️ Step 1: Learn the Heart Part' : '🧤 Step 2: Goalie Speed-Save!'}
-        </span>
+      {/* Mode Switcher + Progress */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setPhase('learn');
+              setIdx(0);
+            }}
+            className={`text-xs font-black px-3 py-1 rounded-full border-2 border-slate-900 ${
+              phase === 'learn' ? 'bg-rose-300' : 'bg-white'
+            }`}
+          >
+            ❤️ Learn Words
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPhase('goalie');
+              setIdx(0);
+            }}
+            className={`text-xs font-black px-3 py-1 rounded-full border-2 border-slate-900 ${
+              phase === 'goalie' ? 'bg-emerald-300' : 'bg-white'
+            }`}
+          >
+            🧤 Goalie Game
+          </button>
+        </div>
         <div className="flex items-center gap-1">
           {Array.from({ length: phase === 'learn' ? Math.min(3, queue.length) : queue.length }).map((_, i) => (
             <span
@@ -297,8 +320,16 @@ export const HeartWordsStation: React.FC<HeartWordsStationProps> = ({
             </button>
           </div>
 
-          {feedback?.ok && (
-            <div className="flex justify-end pt-2">
+          <div className="flex justify-end pt-2">
+            {!feedback?.ok ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="comic-btn bg-slate-100 text-slate-700 px-4 py-2 text-sm"
+              >
+                Skip Word ⏭️
+              </button>
+            ) : (
               <button
                 type="button"
                 onClick={handleNext}
@@ -307,8 +338,8 @@ export const HeartWordsStation: React.FC<HeartWordsStationProps> = ({
                 {idx + 1 >= Math.min(3, queue.length) ? 'Start Goalie Saves! 🧤' : 'Next Heart Word!'}
                 <ArrowRight className="w-5 h-5" />
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       ) : (
         /* Stage 2: Goalie Save Speed-Read */
@@ -356,8 +387,16 @@ export const HeartWordsStation: React.FC<HeartWordsStationProps> = ({
               })}
             </div>
 
-            {feedback?.ok && (
-              <div className="flex justify-end pt-2">
+            <div className="flex justify-end pt-2">
+              {!feedback?.ok ? (
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="comic-btn bg-slate-100 text-slate-700 px-4 py-2 text-sm"
+                >
+                  Skip Word ⏭️
+                </button>
+              ) : (
                 <button
                   type="button"
                   onClick={handleNext}
@@ -366,8 +405,8 @@ export const HeartWordsStation: React.FC<HeartWordsStationProps> = ({
                   {idx + 1 >= queue.length ? 'Finish Saves! 🏆' : 'Next Shot! 🧤'}
                   <ArrowRight className="w-5 h-5" />
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       )}

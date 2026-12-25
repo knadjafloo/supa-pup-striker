@@ -258,31 +258,42 @@ export function App() {
                 {/* 4 Soccer Cones Stepper */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {missionSteps.map((step) => (
-                    <button
+                    <div
                       key={step.key}
-                      type="button"
-                      onClick={() => navigate(step.route)}
-                      className={`comic-btn p-3.5 text-left flex flex-col justify-between min-h-[112px] ${
-                        step.done
-                          ? 'bg-emerald-200'
-                          : 'bg-white hover:bg-yellow-100'
+                      className={`comic-btn p-3.5 text-left flex flex-col justify-between min-h-[118px] ${
+                        step.done ? 'bg-emerald-200' : 'bg-white'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-2xl">{step.emoji}</span>
-                        <span
-                          className={`text-xs font-black px-2 py-0.5 rounded-full border-2 border-slate-900 ${
-                            step.done ? 'bg-emerald-400' : 'bg-yellow-300'
-                          }`}
+                      <button
+                        type="button"
+                        onClick={() => navigate(step.route)}
+                        className="text-left flex-1 flex flex-col justify-between w-full focus:outline-none"
+                      >
+                        <div className="flex items-center justify-between w-full">
+                          <span className="text-2xl">{step.emoji}</span>
+                          <span
+                            className={`text-xs font-black px-2 py-0.5 rounded-full border-2 border-slate-900 ${
+                              step.done ? 'bg-emerald-400' : 'bg-yellow-300'
+                            }`}
+                          >
+                            {step.done ? '✓ GOAL!' : `Step ${step.num}`}
+                          </span>
+                        </div>
+                        <div className="mt-2">
+                          <p className="text-base font-black text-slate-900 leading-tight">{step.title}</p>
+                          <p className="text-xs font-bold text-slate-600">{step.sub}</p>
+                        </div>
+                      </button>
+                      {!step.done && (
+                        <button
+                          type="button"
+                          onClick={() => markMissionStep(step.key)}
+                          className="mt-2 self-end text-[11px] font-black text-slate-500 hover:text-slate-900 underline"
                         >
-                          {step.done ? '✓ GOAL!' : `Step ${step.num}`}
-                        </span>
-                      </div>
-                      <div className="mt-2">
-                        <p className="text-base font-black text-slate-900 leading-tight">{step.title}</p>
-                        <p className="text-xs font-bold text-slate-600">{step.sub}</p>
-                      </div>
-                    </button>
+                          Skip step ⏭️
+                        </button>
+                      )}
+                    </div>
                   ))}
                 </div>
               </div>

@@ -427,18 +427,26 @@ export const PhonicsStrikerStation: React.FC<PhonicsStrikerStationProps> = ({
             </div>
           )}
 
-          {feedback?.ok && (
-            <div className="flex justify-end pt-1">
+          <div className="flex items-center justify-between gap-2 pt-1">
+            {!feedback?.ok ? (
               <button
                 type="button"
                 onClick={handleNext}
-                className="comic-btn bg-emerald-400 text-slate-900 px-6 py-3 text-lg flex items-center gap-2 animate-pop"
+                className="comic-btn bg-slate-100 text-slate-700 px-4 py-2 text-sm ml-auto"
+              >
+                Skip Word ⏭️
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="comic-btn bg-emerald-400 text-slate-900 px-6 py-3 text-lg flex items-center gap-2 animate-pop ml-auto"
               >
                 {idx + 1 >= queue.length ? 'Win the Match! 🏆' : 'Next Kick! ⚽'}
                 <ArrowRight className="w-5 h-5" />
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>

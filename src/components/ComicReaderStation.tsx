@@ -324,20 +324,21 @@ export const ComicReaderStation: React.FC<ComicReaderStationProps> = ({
             </button>
           </div>
 
-          {quizAnswerOk && (
-            <div className="flex flex-wrap justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setSelectedComic(null)}
-                className="comic-btn bg-yellow-300 px-5 py-3 text-base"
-              >
-                Read Another Comic 📖
-              </button>
-              <button type="button" onClick={onBack} className="comic-btn bg-emerald-400 px-5 py-3 text-base">
-                Back to Soccer HQ 🏟️
-              </button>
-            </div>
-          )}
+          <div className="flex flex-wrap justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                if (!quizAnswerOk) onCompleteComic(selectedComic.id);
+                setSelectedComic(null);
+              }}
+              className="comic-btn bg-yellow-300 px-5 py-3 text-base"
+            >
+              {quizAnswerOk ? 'Read Another Comic 📖' : 'Skip Quiz & Pick Comic ⏭️'}
+            </button>
+            <button type="button" onClick={onBack} className="comic-btn bg-emerald-400 px-5 py-3 text-base">
+              Back to Soccer HQ 🏟️
+            </button>
+          </div>
         </div>
       )}
     </div>

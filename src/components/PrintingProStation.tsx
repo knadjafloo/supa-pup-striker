@@ -639,24 +639,37 @@ export const PrintingProStation: React.FC<PrintingProStationProps> = ({
             />
           </div>
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => {
                 playPop(profile.soundEnabled);
                 setCurrentStrokes([]);
               }}
-              className="comic-btn bg-slate-100 px-4 py-2.5 text-sm flex items-center gap-1.5"
+              className="comic-btn bg-slate-100 px-3.5 py-2.5 text-sm flex items-center gap-1.5"
             >
-              <RotateCcw className="w-4 h-4" /> Erase &amp; Retry
+              <RotateCcw className="w-4 h-4" /> Erase
             </button>
-            <button
-              type="button"
-              onClick={handleCheckTry}
-              className="comic-btn bg-emerald-400 px-6 py-2.5 text-base flex items-center gap-1.5"
-            >
-              <CheckCircle2 className="w-5 h-5" /> Check My Letter!
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  playPop(profile.soundEnabled);
+                  const nextIdx = (groupLetters.indexOf(selectedChar) + 1) % groupLetters.length;
+                  setSelectedChar(groupLetters[nextIdx]);
+                }}
+                className="comic-btn bg-amber-100 text-slate-800 px-3.5 py-2.5 text-sm"
+              >
+                Skip Letter ⏭️
+              </button>
+              <button
+                type="button"
+                onClick={handleCheckTry}
+                className="comic-btn bg-emerald-400 px-5 py-2.5 text-base flex items-center gap-1.5"
+              >
+                <CheckCircle2 className="w-5 h-5" /> Check!
+              </button>
+            </div>
           </div>
         </div>
       ) : (
@@ -765,13 +778,10 @@ export const PrintingProStation: React.FC<PrintingProStationProps> = ({
               )}
               <button
                 type="button"
-                disabled={bestTryIdx === null}
                 onClick={handleFinishLetter}
-                className={`comic-btn px-6 py-2.5 text-base flex items-center gap-2 ${
-                  bestTryIdx === null ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-emerald-400 text-slate-900'
-                }`}
+                className="comic-btn bg-emerald-400 text-slate-900 px-6 py-2.5 text-base flex items-center gap-2"
               >
-                Save &amp; Next Letter! <ArrowRight className="w-4 h-4" />
+                {bestTryIdx === null ? 'Skip & Next Letter ⏭️' : 'Save & Next Letter!'} <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>

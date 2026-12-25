@@ -387,19 +387,27 @@ export const SoundEarsStation: React.FC<SoundEarsStationProps> = ({
           </div>
         )}
 
-        {/* Next Button once solved */}
-        {feedback?.ok && (
-          <div className="pt-2 flex justify-end">
+        {/* Skip or Next Controls (always allow bypassing so Iliya never gets stuck!) */}
+        <div className="pt-2 flex items-center justify-between gap-2">
+          {!feedback?.ok ? (
             <button
               type="button"
               onClick={handleNext}
-              className="comic-btn bg-emerald-400 text-slate-900 px-6 py-3 text-lg flex items-center gap-2 animate-pop"
+              className="comic-btn bg-slate-100 text-slate-700 px-4 py-2 text-sm ml-auto"
+            >
+              Skip This One ⏭️
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleNext}
+              className="comic-btn bg-emerald-400 text-slate-900 px-6 py-3 text-lg flex items-center gap-2 animate-pop ml-auto"
             >
               {idx + 1 >= rounds.length ? 'Finish Warm-Up! 🏆' : 'Next Sound!'}
               <ArrowRight className="w-5 h-5" />
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
