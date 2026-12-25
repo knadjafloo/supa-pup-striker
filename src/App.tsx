@@ -6,12 +6,10 @@ import {
   Trophy,
   Settings,
   Home,
-  Headphones,
   BookOpen,
   PenTool,
-  Heart,
-  Sparkles,
   Flame,
+  Play,
 } from 'lucide-react';
 import {
   LearnerProfile,
@@ -37,21 +35,38 @@ type Route =
   | 'heggerty'
   | 'phonics'
   | 'sight'
-  | 'printing'
   | 'comics'
+  | 'printing'
   | 'writer'
   | 'locker'
   | 'parent';
 
+const READING_TABS: Array<{ route: Route; emoji: string; label: string; short: string }> = [
+  { route: 'heggerty', emoji: '🎧', label: '1. Sounds (Heggerty)', short: '1. Sounds' },
+  { route: 'phonics', emoji: '⚽', label: '2. CVC Words (UFLI)', short: '2. CVC Words' },
+  { route: 'sight', emoji: '❤️', label: '3. Sight Words', short: '3. Sight Words' },
+  { route: 'comics', emoji: '📖', label: '4. Read Comics', short: '4. Comics' },
+];
+
+const WRITING_TABS: Array<{ route: Route; emoji: string; label: string; short: string }> = [
+  { route: 'printing', emoji: '✍️', label: '1. Print Letters (Printing Like a Pro!)', short: '1. Print Letters' },
+  { route: 'writer', emoji: '🎨', label: '2. Write Comic Story (Sentences)', short: '2. Write Story' },
+];
+
 export function App() {
   const [profile, setProfile] = useState<LearnerProfile>(() => loadProfile());
   const [route, setRoute] = useState<Route>('home');
+  const [lastReadingRoute, setLastReadingRoute] = useState<Route>('phonics');
+  const [lastWritingRoute, setLastWritingRoute] = useState<Route>('printing');
   const [parentGateOpen, setParentGateOpen] = useState(false);
   const [gateInput, setGateInput] = useState('');
 
   useEffect(() => {
     saveProfile(profile);
   }, [profile]);
+
+  const isReadingRoute = ['heggerty', 'phonics', 'sight', 'comics'].includes(route);
+  const isWritingRoute = ['printing', 'writer'].includes(route);
 
   const handleAttempt = (skillKey: string, correct: boolean, usedHint: boolean, extraTag?: string) => {
     setProfile((prev) => recordSkillAttempt(prev, skillKey, correct, usedHint, extraTag));
@@ -104,6 +119,11 @@ export function App() {
 
   const navigate = (next: Route) => {
     playPop(profile.soundEnabled);
+    if (['heggerty', 'phonics', 'sight', 'comics'].includes(next)) {
+      setLastReadingRoute(next);
+    } else if (['printing', 'writer'].includes(next)) {
+      setLastWritingRoute(next);
+    }
     setRoute(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -113,8 +133,7 @@ export function App() {
       key: 'heggertyDone' as const,
       route: 'heggerty' as Route,
       num: 1,
-      title: 'Sound Ears',
-      sub: 'Heggerty Warm-Up',
+      title: 'Sounds',
       emoji: '🎧',
       done: profile.mission.heggertyDone,
     },
@@ -122,8 +141,7 @@ export function App() {
       key: 'phonicsDone' as const,
       route: 'phonics' as Route,
       num: 2,
-      title: 'Phonics Kick',
-      sub: 'UFLI CVC Words',
+      title: 'CVC Words',
       emoji: '⚽',
       done: profile.mission.phonicsDone,
     },
@@ -131,8 +149,7 @@ export function App() {
       key: 'printingDone' as const,
       route: 'printing' as Route,
       num: 3,
-      title: 'Print Pro',
-      sub: 'Sunny Hill Letters',
+      title: 'Print Letters',
       emoji: '✍️',
       done: profile.mission.printingDone,
     },
@@ -140,14 +157,14 @@ export function App() {
       key: 'comicDone' as const,
       route: 'comics' as Route,
       num: 4,
-      title: 'Comic Match',
-      sub: 'Read or Write!',
+      title: 'Comic Story',
       emoji: '📖',
       done: profile.mission.comicDone,
     },
   ];
 
   const completedMissionCount = missionSteps.filter((s) => s.done).length;
+  const nextMissionStep = missionSteps.find((s) => !s.done);
 
   return (
     <div className="min-h-screen flex flex-col bg-amber-50 comic-halftone">
@@ -173,22 +190,19 @@ export function App() {
           </button>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Stars Counter */}
             <button
               type="button"
               onClick={() => navigate('locker')}
               className="bg-yellow-300 border-2 border-slate-900 rounded-full px-2.5 py-1 text-xs sm:text-sm font-black shadow-comic-sm flex items-center gap-1"
-              title="Open Iliya's Trophy Locker"
+              title="Open Iliya's Rewards Locker"
             >
               ⭐ {profile.stars}
             </button>
 
-            {/* Streak */}
             <div className="hidden sm:flex bg-orange-200 border-2 border-slate-900 rounded-full px-2.5 py-1 text-xs font-black items-center gap-1">
               <Flame className="w-3.5 h-3.5 text-orange-600 fill-orange-500" /> {profile.streakDays}d
             </div>
 
-            {/* Sound Toggle */}
             <button
               type="button"
               onClick={() => setProfile((p) => ({ ...p, soundEnabled: !p.soundEnabled }))}
@@ -198,7 +212,6 @@ export function App() {
               {profile.soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
             </button>
 
-            {/* Parent Coach Zone Button */}
             <button
               type="button"
               onClick={() => {
@@ -213,178 +226,277 @@ export function App() {
             </button>
           </div>
         </div>
+
+        {/* Crystal-Clear Sub-Navigation Bar when inside Reading or Writing */}
+        {isReadingRoute && (
+          <div className="bg-sky-100 border-t-2 border-slate-900">
+            <div className="max-w-4xl mx-auto px-3 py-2 flex items-center gap-2 overflow-x-auto">
+              <span className="text-xs font-black uppercase text-sky-900 shrink-0 mr-1">📖 READING:</span>
+              {READING_TABS.map((t) => (
+                <button
+                  key={t.route}
+                  type="button"
+                  onClick={() => navigate(t.route)}
+                  className={`text-xs sm:text-sm font-black px-3 py-1 rounded-full border-2 border-slate-900 whitespace-nowrap transition-transform ${
+                    route === t.route ? 'bg-yellow-300 shadow-comic-sm scale-105' : 'bg-white hover:bg-sky-50'
+                  }`}
+                >
+                  {t.emoji} {t.short}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {isWritingRoute && (
+          <div className="bg-amber-100 border-t-2 border-slate-900">
+            <div className="max-w-4xl mx-auto px-3 py-2 flex items-center gap-2 overflow-x-auto">
+              <span className="text-xs font-black uppercase text-amber-900 shrink-0 mr-1">✍️ WRITING:</span>
+              {WRITING_TABS.map((t) => (
+                <button
+                  key={t.route}
+                  type="button"
+                  onClick={() => navigate(t.route)}
+                  className={`text-xs sm:text-sm font-black px-3 py-1 rounded-full border-2 border-slate-900 whitespace-nowrap transition-transform ${
+                    route === t.route ? 'bg-yellow-300 shadow-comic-sm scale-105' : 'bg-white hover:bg-amber-50'
+                  }`}
+                >
+                  {t.emoji} {t.short}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-24">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 pb-24">
         {route === 'home' && (
           <div className="space-y-5">
-            {/* Welcome Coach Banner */}
-            <CoachBubble
-              mood={completedMissionCount === 4 ? 'goal' : 'happy'}
-              accessory={profile.equippedAccessory}
-              onSpeak={() =>
-                speakText(
-                  `Hey ${profile.name}! Ready for today's Supa Pup soccer reading and printing mission? Let's score some goals!`,
-                  profile.speechRate
-                )
-              }
-              message={
-                completedMissionCount === 4
-                  ? `WORLD CUP CHAMPION ${profile.name.toUpperCase()}!! You finished today's whole mission! Play any extra game or unlock a sticker!`
-                  : `Hey ${profile.name}! Ready to score some reading & writing goals today? Tap cone #${
-                      missionSteps.find((s) => !s.done)?.num ?? 1
-                    } to start!`
-              }
-            />
-
-            {/* Today's 15-Minute Vacation Mission Path (Reading Eggs-inspired motivating journey!) */}
+            {/* Compact Today's Guided Plan Strip (1 tap to start next recommended step, or skip!) */}
             <section className="comic-card overflow-hidden">
-              <div className="pitch-stripes p-4 sm:p-5 border-b-[3px] border-slate-900">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div className="pitch-stripes p-4 border-b-[3px] border-slate-900 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      speakText(
+                        "Hey Iliya! Ready for today's Supa Pup soccer reading and printing mission? Let's score some goals!",
+                        profile.speechRate
+                      )
+                    }
+                    className="bg-yellow-200 border-2 border-slate-900 rounded-2xl p-1 shrink-0"
+                    title="Tap to hear Coach Supa Pup"
+                  >
+                    <SupaPupMascot
+                      mood={completedMissionCount === 4 ? 'goal' : 'happy'}
+                      size={56}
+                      accessory={profile.equippedAccessory}
+                    />
+                  </button>
                   <div>
-                    <span className="inline-block bg-yellow-300 border-2 border-slate-900 px-3 py-0.5 rounded-full text-xs font-black uppercase">
-                      ☀️ Daily Vacation Mission (~15 min)
+                    <span className="inline-block bg-yellow-300 border-2 border-slate-900 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase">
+                      Today&apos;s 15-Min Plan • {completedMissionCount}/4 Done 🏆
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-black text-white drop-shadow-[2px_2px_0_#0f172a] mt-1">
-                      Score 4 Cones to Win Today&apos;s Cup!
+                    <h2 className="text-lg sm:text-xl font-black text-white drop-shadow-[1.5px_1.5px_0_#0f172a] mt-0.5">
+                      {nextMissionStep
+                        ? `Up Next: ${nextMissionStep.emoji} ${nextMissionStep.title}`
+                        : `World Cup Champion ${profile.name}! Pick any activity below!`}
                     </h2>
                   </div>
-                  <span className="bg-white border-2 border-slate-900 rounded-2xl px-3 py-1.5 text-sm font-black shadow-comic-sm">
-                    {completedMissionCount} / 4 Done 🏆
-                  </span>
                 </div>
 
-                {/* 4 Soccer Cones Stepper */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {missionSteps.map((step) => (
-                    <div
-                      key={step.key}
-                      className={`comic-btn p-3.5 text-left flex flex-col justify-between min-h-[118px] ${
-                        step.done ? 'bg-emerald-200' : 'bg-white'
-                      }`}
+                {nextMissionStep && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(nextMissionStep.route)}
+                    className="comic-btn bg-yellow-300 text-slate-900 px-4 py-2.5 text-sm sm:text-base flex items-center gap-1.5"
+                  >
+                    <Play className="w-4 h-4 fill-slate-900" /> Start {nextMissionStep.title}
+                  </button>
+                )}
+              </div>
+
+              {/* Slim 4-Step Progress Pills (click to jump or skip) */}
+              <div className="p-3 bg-white grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {missionSteps.map((step) => (
+                  <div
+                    key={step.key}
+                    className={`rounded-xl border-2 border-slate-900 px-2.5 py-2 flex items-center justify-between gap-1 ${
+                      step.done ? 'bg-emerald-200' : 'bg-slate-50'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => navigate(step.route)}
+                      className="text-left flex items-center gap-1.5 min-w-0 flex-1"
                     >
+                      <span className="text-lg">{step.done ? '✅' : step.emoji}</span>
+                      <span className="text-xs font-black text-slate-900 truncate">
+                        {step.num}. {step.title}
+                      </span>
+                    </button>
+                    {!step.done && (
                       <button
                         type="button"
-                        onClick={() => navigate(step.route)}
-                        className="text-left flex-1 flex flex-col justify-between w-full focus:outline-none"
+                        onClick={() => markMissionStep(step.key)}
+                        className="text-[10px] font-black text-slate-500 hover:text-slate-900 underline shrink-0"
+                        title="Skip this step today"
                       >
-                        <div className="flex items-center justify-between w-full">
-                          <span className="text-2xl">{step.emoji}</span>
-                          <span
-                            className={`text-xs font-black px-2 py-0.5 rounded-full border-2 border-slate-900 ${
-                              step.done ? 'bg-emerald-400' : 'bg-yellow-300'
-                            }`}
-                          >
-                            {step.done ? '✓ GOAL!' : `Step ${step.num}`}
-                          </span>
-                        </div>
-                        <div className="mt-2">
-                          <p className="text-base font-black text-slate-900 leading-tight">{step.title}</p>
-                          <p className="text-xs font-bold text-slate-600">{step.sub}</p>
-                        </div>
+                        Skip
                       </button>
-                      {!step.done && (
-                        <button
-                          type="button"
-                          onClick={() => markMissionStep(step.key)}
-                          className="mt-2 self-end text-[11px] font-black text-slate-500 hover:text-slate-900 underline"
-                        >
-                          Skip step ⏭️
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* All 6 Training Stations — Real Reading & Writing Skill Builders */}
-            <section className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-black text-slate-900 flex items-center gap-1.5">
-                  <Sparkles className="w-5 h-5 text-amber-500" /> Training Pitch — Pick Any Station!
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => navigate('locker')}
-                  className="text-xs font-black bg-yellow-200 border-2 border-slate-900 px-3 py-1 rounded-full"
-                >
-                  🏆 Sticker Locker
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {[
-                  {
-                    route: 'heggerty' as Route,
-                    title: 'Sound Ears Warm-Up',
-                    tag: 'Heggerty + Elkonin',
-                    desc: 'Blend, isolate & stretch words into 3 sound boxes!',
-                    emoji: '🎧',
-                    bg: 'from-sky-100 to-cyan-100',
-                  },
-                  {
-                    route: 'phonics' as Route,
-                    title: 'Phonics Striker',
-                    tag: `UFLI Level ${profile.currentPhonicsLevel}`,
-                    desc: 'Sound dots, CVC blending & vowel spotlight goals!',
-                    emoji: '⚽',
-                    bg: 'from-emerald-100 to-lime-100',
-                  },
-                  {
-                    route: 'sight' as Route,
-                    title: 'Heart Word Goalie',
-                    tag: 'Dolch & Fry PDFs',
-                    desc: 'Learn tricky ❤️ heart parts and block goalie shots!',
-                    emoji: '🧤',
-                    bg: 'from-rose-100 to-pink-100',
-                  },
-                  {
-                    route: 'printing' as Route,
-                    title: 'Printing Like a Pro!',
-                    tag: 'Sunny Hill Method',
-                    desc: 'Self-talk, top-to-bottom cues & circle your best letter!',
-                    emoji: '✍️',
-                    bg: 'from-amber-100 to-yellow-100',
-                  },
-                  {
-                    route: 'comics' as Route,
-                    title: 'Supa Pup Comics',
-                    tag: 'Decodable Readers',
-                    desc: 'Tap any word for help + picture clues & story talk!',
-                    emoji: '📖',
-                    bg: 'from-blue-100 to-indigo-100',
-                  },
-                  {
-                    route: 'writer' as Route,
-                    title: 'Comic Story Studio',
-                    tag: 'Draw + Sentences',
-                    desc: 'Draw, stamp & write with capitals & finger spaces!',
-                    emoji: '🎨',
-                    bg: 'from-purple-100 to-fuchsia-100',
-                  },
-                ].map((card) => (
-                  <button
-                    key={card.route}
-                    type="button"
-                    onClick={() => navigate(card.route)}
-                    className={`comic-card p-4 text-left bg-gradient-to-br ${card.bg} hover:scale-[1.01] active:scale-[0.99] transition-transform flex items-start gap-3.5`}
-                  >
-                    <div className="w-14 h-14 rounded-2xl bg-white border-[3px] border-slate-900 shadow-comic-sm flex items-center justify-center text-3xl shrink-0">
-                      {card.emoji}
-                    </div>
-                    <div className="min-w-0">
-                      <span className="inline-block text-[10px] font-black uppercase bg-white border border-slate-900 px-2 py-0.5 rounded-full">
-                        {card.tag}
-                      </span>
-                      <h4 className="text-lg font-black text-slate-900 leading-tight mt-1">{card.title}</h4>
-                      <p className="text-xs font-bold text-slate-700 mt-0.5 leading-snug">{card.desc}</p>
-                    </div>
-                  </button>
+                    )}
+                  </div>
                 ))}
               </div>
             </section>
+
+            {/* TWO CRYSTAL-CLEAR SECTIONS: READING vs WRITING */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* SECTION A: READING */}
+              <section className="comic-card overflow-hidden flex flex-col">
+                <div className="bg-sky-400 border-b-[3px] border-slate-900 px-4 py-3 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-xl font-black text-slate-900 flex items-center gap-2">
+                      📖 READING
+                    </h3>
+                    <p className="text-xs font-extrabold text-sky-950">
+                      Sounds, CVC words, Sight Words &amp; Comics
+                    </p>
+                  </div>
+                  <span className="text-xs font-black bg-white border-2 border-slate-900 px-2.5 py-1 rounded-full">
+                    Level {profile.currentPhonicsLevel}
+                  </span>
+                </div>
+
+                <div className="p-3.5 space-y-2.5 bg-sky-50/50 flex-1">
+                  {[
+                    {
+                      route: 'heggerty' as Route,
+                      emoji: '🎧',
+                      title: '1. Sound Ears (Heggerty)',
+                      desc: 'Blend & stretch 3 sounds in Elkonin boxes',
+                      badge: 'Warm-Up',
+                      bg: 'bg-white hover:bg-sky-100',
+                    },
+                    {
+                      route: 'phonics' as Route,
+                      emoji: '⚽',
+                      title: '2. CVC Words Soccer (UFLI)',
+                      desc: 'Read short-vowel words with sound dots & score!',
+                      badge: `Lvl ${profile.currentPhonicsLevel}`,
+                      bg: 'bg-white hover:bg-emerald-100',
+                    },
+                    {
+                      route: 'sight' as Route,
+                      emoji: '❤️',
+                      title: '3. Sight Words (Dolch & Fry)',
+                      desc: 'Learn tricky Heart Words & block goalie shots',
+                      badge: 'Goalie',
+                      bg: 'bg-white hover:bg-rose-100',
+                    },
+                    {
+                      route: 'comics' as Route,
+                      emoji: '📖',
+                      title: '4. Read Mini-Comics',
+                      desc: '5 Supa Pup stories — tap any word for help!',
+                      badge: `${profile.completedComics.length}/5`,
+                      bg: 'bg-white hover:bg-blue-100',
+                    },
+                  ].map((item) => (
+                    <button
+                      key={item.route}
+                      type="button"
+                      onClick={() => navigate(item.route)}
+                      className={`w-full comic-btn p-3 text-left flex items-center gap-3 ${item.bg}`}
+                    >
+                      <span className="w-12 h-12 rounded-2xl bg-sky-100 border-2 border-slate-900 flex items-center justify-center text-2xl shrink-0">
+                        {item.emoji}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-base font-black text-slate-900 leading-tight">{item.title}</p>
+                        <p className="text-xs font-bold text-slate-600 mt-0.5">{item.desc}</p>
+                      </div>
+                      <span className="text-[11px] font-black bg-yellow-200 border-2 border-slate-900 px-2 py-0.5 rounded-full shrink-0">
+                        {item.badge}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {/* SECTION B: WRITING */}
+              <section className="comic-card overflow-hidden flex flex-col">
+                <div className="bg-amber-400 border-b-[3px] border-slate-900 px-4 py-3 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-xl font-black text-slate-900 flex items-center gap-2">
+                      ✍️ WRITING
+                    </h3>
+                    <p className="text-xs font-extrabold text-amber-950">
+                      Neat letters (Printing Like a Pro!) &amp; Sentences
+                    </p>
+                  </div>
+                  <span className="text-xs font-black bg-white border-2 border-slate-900 px-2.5 py-1 rounded-full capitalize">
+                    {profile.currentPrintingGroup}
+                  </span>
+                </div>
+
+                <div className="p-3.5 space-y-3 bg-amber-50/50 flex-1 flex flex-col justify-between">
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={() => navigate('printing')}
+                      className="w-full comic-btn p-4 text-left flex items-center gap-3.5 bg-white hover:bg-amber-100"
+                    >
+                      <span className="w-14 h-14 rounded-2xl bg-amber-100 border-2 border-slate-900 flex items-center justify-center text-3xl shrink-0">
+                        ✍️
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <span className="inline-block text-[10px] font-black uppercase bg-amber-200 border border-slate-900 px-2 py-0.5 rounded-full mb-1">
+                          Sunny Hill Method
+                        </span>
+                        <p className="text-base sm:text-lg font-black text-slate-900 leading-tight">
+                          1. Print Letters (Printing Like a Pro!)
+                        </p>
+                        <p className="text-xs font-bold text-slate-600 mt-0.5">
+                          Watch strokes, say self-talk, trace on lines &amp; circle your best letter!
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => navigate('writer')}
+                      className="w-full comic-btn p-4 text-left flex items-center gap-3.5 bg-white hover:bg-purple-100"
+                    >
+                      <span className="w-14 h-14 rounded-2xl bg-purple-100 border-2 border-slate-900 flex items-center justify-center text-3xl shrink-0">
+                        🎨
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <span className="inline-block text-[10px] font-black uppercase bg-purple-200 border border-slate-900 px-2 py-0.5 rounded-full mb-1">
+                          Capitals + Finger Spaces
+                        </span>
+                        <p className="text-base sm:text-lg font-black text-slate-900 leading-tight">
+                          2. Write a Comic Story
+                        </p>
+                        <p className="text-xs font-bold text-slate-600 mt-0.5">
+                          Draw &amp; stamp a comic panel, then write a real sentence!
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+
+                  {/* Quick Coach Tip & Rewards Shortcut */}
+                  <div className="pt-1">
+                    <CoachBubble
+                      mood="coach"
+                      accessory={profile.equippedAccessory}
+                      message="Tip: Tap 📖 Read or ✍️ Write at the bottom anytime to switch activities in 1 tap!"
+                    />
+                  </div>
+                </div>
+              </section>
+            </div>
           </div>
         )}
 
@@ -466,32 +578,55 @@ export function App() {
         )}
       </main>
 
-      {/* Mobile & Tablet Friendly Bottom Navigation Bar */}
+      {/* Super Clear 4-Tab Bottom Bar: Home | Read | Write | Rewards */}
       <nav className="fixed bottom-0 inset-x-0 z-30 bg-white border-t-[3px] border-slate-900 pb-safe">
-        <div className="max-w-4xl mx-auto grid grid-cols-6 gap-1 px-2 pt-1.5">
+        <div className="max-w-4xl mx-auto grid grid-cols-4 gap-2 px-3 pt-1.5">
           {[
-            { route: 'home' as Route, label: 'HQ', icon: Home },
-            { route: 'heggerty' as Route, label: 'Sounds', icon: Headphones },
-            { route: 'phonics' as Route, label: 'CVC', icon: Sparkles },
-            { route: 'sight' as Route, label: 'Hearts', icon: Heart },
-            { route: 'printing' as Route, label: 'Print', icon: PenTool },
-            { route: 'comics' as Route, label: 'Comics', icon: BookOpen },
-          ].map(({ route: r, label, icon: Icon }) => {
-            const active = route === r || (r === 'comics' && route === 'writer');
-            return (
-              <button
-                key={r}
-                type="button"
-                onClick={() => navigate(r)}
-                className={`flex flex-col items-center py-1.5 rounded-xl transition-colors ${
-                  active ? 'bg-yellow-300 border-2 border-slate-900 -mt-1 shadow-comic-sm' : 'text-slate-600'
-                }`}
-              >
-                <Icon className="w-5 h-5" />
-                <span className="text-[10px] font-black mt-0.5">{label}</span>
-              </button>
-            );
-          })}
+            {
+              key: 'home',
+              label: 'Home',
+              icon: Home,
+              active: route === 'home',
+              onClick: () => navigate('home'),
+              activeBg: 'bg-emerald-300',
+            },
+            {
+              key: 'read',
+              label: 'Read',
+              icon: BookOpen,
+              active: isReadingRoute,
+              onClick: () => navigate(lastReadingRoute),
+              activeBg: 'bg-sky-300',
+            },
+            {
+              key: 'write',
+              label: 'Write',
+              icon: PenTool,
+              active: isWritingRoute,
+              onClick: () => navigate(lastWritingRoute),
+              activeBg: 'bg-amber-300',
+            },
+            {
+              key: 'locker',
+              label: 'Rewards',
+              icon: Trophy,
+              active: route === 'locker',
+              onClick: () => navigate('locker'),
+              activeBg: 'bg-yellow-300',
+            },
+          ].map(({ key, label, icon: Icon, active, onClick, activeBg }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={onClick}
+              className={`flex flex-col items-center py-1.5 rounded-2xl transition-all ${
+                active ? `${activeBg} border-2 border-slate-900 -mt-1.5 shadow-comic-sm` : 'text-slate-600'
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span className="text-xs font-black mt-0.5">{label}</span>
+            </button>
+          ))}
         </div>
       </nav>
 
