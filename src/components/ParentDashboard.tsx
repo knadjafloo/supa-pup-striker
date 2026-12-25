@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Copy, Upload, Plus, X, Volume2, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Copy, Upload, Plus, X, Volume2, RotateCcw, CheckCircle2, Plane } from 'lucide-react';
+import { prefetchAllVoicesForOffline, speakText } from '../engine/audio';
 import {
   LearnerProfile,
   getVowelDiagnostics,
@@ -27,6 +28,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const [transferCode, setTransferCode] = useState('');
   const [importInput, setImportInput] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [offlineVoiceProgress, setOfflineVoiceProgress] = useState<{ loaded: number; total: number } | null>(null);
 
   const vowelStats = getVowelDiagnostics(profile);
   const tricky = getTrickyFocusItems(profile);
@@ -310,6 +312,37 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               className="w-full mt-1"
             />
           </label>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                speakText(
+                  "Hey Iliya! Ready for today's Supa Pup soccer reading and printing mission? Let's score some goals!",
+                  profile.speechRate
+                )
+              }
+              className="comic-btn bg-sky-200 px-3 py-1.5 text-xs"
+            >
+              🔊 Test Studio Voice
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOfflineVoiceProgress({ loaded: 0, total: 614 });
+                prefetchAllVoicesForOffline((loaded, total) => {
+                  setOfflineVoiceProgress({ loaded, total });
+                });
+              }}
+              className="comic-btn bg-emerald-200 px-3 py-1.5 text-xs inline-flex items-center gap-1"
+            >
+              <Plane className="w-3.5 h-3.5" />
+              {offlineVoiceProgress
+                ? offlineVoiceProgress.loaded >= offlineVoiceProgress.total
+                  ? '✓ All Voices Ready Offline!'
+                  : `Saving ${offlineVoiceProgress.loaded}/${offlineVoiceProgress.total}...`
+                : 'Save Voices for Flight ✈️'}
+            </button>
+          </div>
           <label className="block text-xs font-black text-slate-600">
             Manual UFLI Level Override (currently Level {profile.currentPhonicsLevel}):
             <select
